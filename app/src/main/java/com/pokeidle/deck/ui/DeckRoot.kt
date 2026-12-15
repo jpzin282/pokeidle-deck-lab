@@ -47,8 +47,7 @@ fun DeckRoot(
             diagnostics = diagnostics,
             onSelect = { vm.focus(it) },
             onSettings = { vm.openSettings(it) },
-            onRename = { id, name -> vm.rename(id, name) },
-            onResetSlot = { vm.deleteAccount(it) }
+            onRename = { id, name -> vm.rename(id, name) }
         )
     }
 }
