@@ -10,11 +10,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.pokeidle.deck.lab"
+        applicationId = "com.pokeidle.deck.lab.servo"
         minSdk = 30
         targetSdk = 35
         versionCode = 11
-        versionName = "0.5.6-lab.1"
+        versionName = "0.5.6-lab-servo.1"
 
         ndk {
             abiFilters.add("arm64-v8a")
