@@ -2,7 +2,7 @@ name: PokeIdle Deck Lab CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'experiment/four-attached-geckoview', 'experiment/androidx-webview-multiprofile' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
