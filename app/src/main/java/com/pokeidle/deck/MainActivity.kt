@@ -53,7 +53,6 @@ class MainActivity : ComponentActivity() {
                 val vm: DeckViewModel = viewModel(factory = DeckViewModel.factory(app.container))
                 DeckRoot(
                     vm = vm,
-                    sessionManager = app.container.sessionManager,
                     diagnostics = diagnostics
                 )
             }
