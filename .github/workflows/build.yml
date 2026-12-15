@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, 'experiment/four-attached-geckoview', 'experiment/androidx-webview-multiprofile' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'experiment/four-attached-geckoview', 'experiment/androidx-webview-multiprofile' ]
   workflow_dispatch:
 
 permissions:
