@@ -3,6 +3,8 @@
 Date: 2026-12-15
 
 ## Why this branch exists
+The public PokeIdle app page exposes multiple HTML canvas surfaces (the main game scene and separate PvP/event canvases). That confirms the engine must support a full DOM + JavaScript + Canvas runtime; a static page or simple HTTP client is not an equivalent replacement. Source page: https://pokeidle.io/app
+
 GeckoView is no longer the assumed final engine. This branch evaluates the Android System WebView (Chromium/Blink/V8) with four isolated browser profiles.
 
 ## Confirmed API behavior
