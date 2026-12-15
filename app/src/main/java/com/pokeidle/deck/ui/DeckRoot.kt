@@ -14,6 +14,7 @@ fun DeckRoot(
 ) {
     val accounts by vm.accounts.collectAsStateWithLifecycle()
     val states by vm.sessionStates.collectAsStateWithLifecycle()
+    val accountConfigs by vm.accountConfigs.collectAsStateWithLifecycle()
     val focused by vm.focused.collectAsStateWithLifecycle()
     val settingsFor by vm.settingsFor.collectAsStateWithLifecycle()
     val settingsConfig by vm.settingsConfig.collectAsStateWithLifecycle()
@@ -38,7 +39,7 @@ fun DeckRoot(
         )
         else -> LabSessionGridScreen(
             accounts = accounts,
-            configs = vm.accountConfigs.collectAsStateWithLifecycle().value,
+            configs = accountConfigs,
             states = states,
             selectedAccountId = focused,
             sessionManager = sessionManager,
