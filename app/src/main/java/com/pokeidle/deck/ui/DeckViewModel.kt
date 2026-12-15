@@ -28,6 +28,18 @@ class DeckViewModel(
     val accounts: StateFlow<List<Account>> =
         repo.observeAccounts().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val sessionStates: StateFlow<Map<Long, SessionState>> = sessionManager.states
+    val accountConfigs: StateFlow<Map<Long, AccountConfig>> =
+        accounts.flatMapLatest { currentAccounts ->
+            if (currentAccounts.isEmpty()) {
+                flowOf(emptyMap())
+            } else {
+                combine(currentAccounts.map { repo.observeConfig(it.id) }) { values ->
+                    currentAccounts.mapIndexedNotNull { index, account ->
+                        values.getOrNull(index)?.let { config -> account.id to config }
+                    }.toMap()
+                }
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
     val memorySaverEnabled: StateFlow<Boolean> = sessionManager.memorySaverEnabled
     val autoBackgroundUltraEnabled: StateFlow<Boolean> = sessionManager.autoBackgroundUltraEnabled
     val restockExtensionStatus: StateFlow<RestockExtensionStatus> = sessionManager.restockExtensionStatus
