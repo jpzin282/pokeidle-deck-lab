@@ -606,6 +606,31 @@ class SessionManager(
         logLifecycle(accountId, session, "suspend(): fim; state=${_states.value[accountId]}")
     }
 
+    /**
+     * Called when the four-view Lab host leaves the foreground UI (for example, Settings opens).
+     * All sessions are de-focused and deactivated before their GeckoViews are released.
+     */
+    @Synchronized
+    fun suspendAll() {
+        focusedAccountId = null
+        val nextStates = _states.value.toMutableMap()
+        sessions.forEach { (accountId, session) ->
+            runCatching { session.setFocused(false) }
+            if (nextStates[accountId] != SessionState.Suspended) {
+                runCatching { session.setActive(false) }
+            }
+            applySessionPriority(
+                accountId,
+                session,
+                highPriority = false,
+                source = "lab_grid_exit"
+            )
+            nextStates[accountId] = SessionState.Suspended
+            diagnostics.recordEvent("session_grid_deactivated", accountId)
+        }
+        if (nextStates != _states.value) _states.value = nextStates
+    }
+
     @Synchronized
     fun close(accountId: Long) {
         cancelGameConnectionRecovery(accountId)
