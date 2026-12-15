@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.pokeidle.deck.lab"
-        minSdk = 26
+        minSdk = 30
         targetSdk = 35
         versionCode = 11
         versionName = "0.5.6-lab.1"
@@ -65,6 +65,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.core:core-ktx:1.19.1")
+    implementation(files("libs/servo-aarch64-android.aar"))
     implementation("org.mozilla.geckoview:geckoview-arm64-v8a:161.0.20261130185826")
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")
