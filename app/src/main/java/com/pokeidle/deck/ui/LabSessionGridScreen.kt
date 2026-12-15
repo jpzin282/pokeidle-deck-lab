@@ -17,7 +17,6 @@ import com.pokeidle.deck.diagnostics.PerformanceDiagnostics
 import com.pokeidle.deck.session.RestockExtensionStatus
 import com.pokeidle.deck.session.SessionManager
 import com.pokeidle.deck.session.SessionState
-import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 
 /**
@@ -117,7 +116,7 @@ private fun LabAccountPane(
 
     LaunchedEffect(account.id, config, restockExtensionStatus) {
         config?.let { sessionManager.setConfig(account.id, it) }
-        if (restockExtensionStatus == RestockExtensionStatus.READY &&
+        if (restockExtensionStatus != RestockExtensionStatus.INSTALLING &&
             sessionManager.claimInitialLoad(account.id)
         ) {
             try {
@@ -138,7 +137,7 @@ private fun LabAccountPane(
     Card(
         modifier = Modifier.fillMaxSize(),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = if (selected) MaterialTheme.colorScheme.surfaceVariant
             else MaterialTheme.colorScheme.surface
         )
     ) {
