@@ -34,8 +34,7 @@ fun LabSessionGridScreen(
     diagnostics: PerformanceDiagnostics,
     onSelect: (Long) -> Unit,
     onSettings: (Long) -> Unit,
-    onRename: (Long, String) -> Unit,
-    onResetSlot: (Long) -> Unit
+    onRename: (Long, String) -> Unit
 ) {
     val accountIds = remember(accounts) { accounts.map { it.id } }
     val selectedId = selectedAccountId ?: accountIds.firstOrNull()
@@ -84,8 +83,7 @@ fun LabSessionGridScreen(
                                 diagnostics = diagnostics,
                                 onSelect = { onSelect(account.id) },
                                 onSettings = { onSettings(account.id) },
-                                onRename = { onRename(account.id, it) },
-                                onResetSlot = { onResetSlot(account.id) }
+                                onRename = { onRename(account.id, it) }
                             )
                         }
                     }
@@ -106,8 +104,7 @@ private fun LabAccountPane(
     diagnostics: PerformanceDiagnostics,
     onSelect: () -> Unit,
     onSettings: () -> Unit,
-    onRename: (String) -> Unit,
-    onResetSlot: () -> Unit
+    onRename: (String) -> Unit
 ) {
     val session = remember(account.id) { sessionManager.getOrCreate(account.id) }
     var menuOpen by remember(account.id) { mutableStateOf(false) }
@@ -168,10 +165,6 @@ private fun LabAccountPane(
                         DropdownMenuItem(
                             text = { Text("Renomear") },
                             onClick = { menuOpen = false; renameText = account.label; renameOpen = true }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Esvaziar espaço") },
-                            onClick = { menuOpen = false; onResetSlot() }
                         )
                     }
                 }
