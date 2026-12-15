@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Build
 import android.util.Log
-import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -14,19 +13,16 @@ import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -169,6 +165,7 @@ private fun WebViewAccountTile(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 factory = { context ->
                     WebView(context).apply {
+                        val accountWebView = this
                         // Must be the first WebView operation after construction.
                         WebViewCompat.setProfile(this, profileName)
 
@@ -207,7 +204,7 @@ private fun WebViewAccountTile(
                                 status = "Carregado"
                                 progress = 100
                                 runCatching {
-                                    WebViewCompat.getProfile(this@WebView).cookieManager.flush()
+                                    WebViewCompat.getProfile(accountWebView).cookieManager.flush()
                                 }
                                 diagnostics.recordEvent(
                                     "webview_lab_page_finished",
