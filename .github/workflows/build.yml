@@ -2,7 +2,7 @@ name: PokeIdle Deck Lab CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'experiment/four-attached-geckoview', 'experiment/androidx-webview-multiprofile', 'experiment/servo-android-single-account' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -30,6 +30,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
+      - name: Download and verify Servo Android arm64 AAR
+        run: |
+          mkdir -p app/libs
+          curl -fL --retry 3 --retry-delay 2 https://github.com/servo/servo/releases/download/v0.2.0/servo-aarch64-android.aar -o app/libs/servo-aarch64-android.aar
+          curl -fL --retry 3 --retry-delay 2 https://github.com/servo/servo/releases/download/v0.2.0/servo-aarch64-android.aar.sha256 -o /tmp/servo-aar.sha256
+          expected=$(awk 'NR==1 {print $1}' /tmp/servo-aar.sha256)
+          echo "$expected  app/libs/servo-aarch64-android.aar" | sha256sum -c -
       - name: Validate restock extension JavaScript
         run: node --check app/src/main/assets/pokeidle_restock/restock.js
       - name: Assemble Debug
