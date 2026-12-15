@@ -88,7 +88,6 @@ class DeckViewModel(
     }
 
     fun clearAccountData(accountId: Long) = viewModelScope.launch {
-        sessionManager.clearSessionData(accountId)
         repo.resetConfig(accountId)
         repo.log(accountId, "clear_data", "Dados da conta limpos")
     }
