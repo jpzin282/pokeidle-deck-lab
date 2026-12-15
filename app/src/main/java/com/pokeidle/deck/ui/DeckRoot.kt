@@ -16,12 +16,10 @@ fun DeckRoot(
     val states by vm.sessionStates.collectAsStateWithLifecycle()
     val focused by vm.focused.collectAsStateWithLifecycle()
     val settingsFor by vm.settingsFor.collectAsStateWithLifecycle()
-    val focusedConfig by vm.focusedConfig.collectAsStateWithLifecycle()
     val settingsConfig by vm.settingsConfig.collectAsStateWithLifecycle()
     val memorySaverEnabled by vm.memorySaverEnabled.collectAsStateWithLifecycle()
     val autoBackgroundUltraEnabled by vm.autoBackgroundUltraEnabled.collectAsStateWithLifecycle()
     val restockExtensionStatus by vm.restockExtensionStatus.collectAsStateWithLifecycle()
-    val focusedAccount = focused?.let { id -> accounts.find { it.id == id } }
     val settingsAccount = settingsFor?.let { id -> accounts.find { it.id == id } }
 
     when {
@@ -38,20 +36,18 @@ fun DeckRoot(
             { vm.closeSettings() },
             { vm.clearAccountData(settingsAccount.id) }
         )
-        focusedAccount != null -> AccountFocusScreen(
-            focusedAccount,
-            focusedConfig,
-            sessionManager,
-            restockExtensionStatus,
-            diagnostics
-        ) { vm.unfocus() }
-        else -> DeckScreen(
-            accounts,
-            states,
-            { vm.focus(it) },
-            { vm.openSettings(it) },
-            { id, name -> vm.rename(id, name) },
-            { vm.deleteAccount(it) }
+        else -> LabSessionGridScreen(
+            accounts = accounts,
+            configs = vm.accountConfigs.collectAsStateWithLifecycle().value,
+            states = states,
+            selectedAccountId = focused,
+            sessionManager = sessionManager,
+            restockExtensionStatus = restockExtensionStatus,
+            diagnostics = diagnostics,
+            onSelect = { vm.focus(it) },
+            onSettings = { vm.openSettings(it) },
+            onRename = { id, name -> vm.rename(id, name) },
+            onResetSlot = { vm.deleteAccount(it) }
         )
     }
 }
