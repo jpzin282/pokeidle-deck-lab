@@ -13,24 +13,16 @@ import com.pokeidle.deck.automation.ScriptUpdateStatus
 import com.pokeidle.deck.data.Account
 import com.pokeidle.deck.data.AccountConfig
 import com.pokeidle.deck.data.AccountRepository
-import com.pokeidle.deck.session.SessionManager
-import com.pokeidle.deck.session.RestockExtensionStatus
-import com.pokeidle.deck.session.SessionState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeckViewModel(
-    private val repo: AccountRepository,
-    val sessionManager: SessionManager
+    private val repo: AccountRepository
 ) : ViewModel() {
     val accounts: StateFlow<List<Account>> =
         repo.observeAccounts().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val sessionStates: StateFlow<Map<Long, SessionState>> = sessionManager.states
-    val memorySaverEnabled: StateFlow<Boolean> = sessionManager.memorySaverEnabled
-    val autoBackgroundUltraEnabled: StateFlow<Boolean> = sessionManager.autoBackgroundUltraEnabled
-    val restockExtensionStatus: StateFlow<RestockExtensionStatus> = sessionManager.restockExtensionStatus
 
     private val _focused = MutableStateFlow<Long?>(null)
     val focused: StateFlow<Long?> = _focused.asStateFlow()
@@ -73,11 +65,6 @@ class DeckViewModel(
         _focused.value = null
     }
 
-    fun setMemorySaverEnabled(enabled: Boolean) = sessionManager.setMemorySaverEnabled(enabled)
-
-    fun setAutoBackgroundUltraEnabled(enabled: Boolean) =
-        sessionManager.setAutoBackgroundUltraEnabled(enabled)
-
     fun openSettings(accountId: Long) {
         _settingsFor.value = accountId
     }
@@ -92,12 +79,10 @@ class DeckViewModel(
 
     fun saveConfig(config: AccountConfig) = viewModelScope.launch {
         repo.updateConfig(config)
-        sessionManager.setConfig(config.accountId, config)
         repo.log(config.accountId, "config_update", "Configuração atualizada")
     }
 
     fun deleteAccount(accountId: Long) = viewModelScope.launch {
-        sessionManager.clearSessionData(accountId)
         repo.resetSlot(accountId)
         repo.log(accountId, "slot_reset", "Espaço da conta esvaziado; slot preservado")
     }
@@ -114,8 +99,7 @@ class DeckViewModel(
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 DeckViewModel(
-                    AccountRepository(container.db),
-                    container.sessionManager
+                    AccountRepository(container.db)
                 )
             }
         }
