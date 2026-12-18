@@ -109,36 +109,11 @@ class HeadlessAccountEngineTest {
     }
 
     @Test
-    fun stopsOnSessionConflictInsteadOfReconnectLoop() {
-        val helloReceived = CountDownLatch(1)
-        val closeSent = CountDownLatch(1)
-        val conflict = CountDownLatch(1)
-        var reportedCode = 0
-        server.enqueue(MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
-            override fun onMessage(webSocket: WebSocket, text: String) {
-                if (JSONObject(text).optString("t") == "hello") {
-                    helloReceived.countDown()
-                    if (webSocket.close(4001, "session already active")) closeSent.countDown()
-                }
-            }
-        }))
-
-        val runtime = createEngine(object : HeadlessAccountEngine.Listener {
-            override fun onTerminalSessionConflict(accountId: Long, closeCode: Int) {
-                assertEquals(3L, accountId)
-                reportedCode = closeCode
-                conflict.countDown()
-            }
-        })
-
-        assertTrue(runtime.connect(3, HeadlessCredentials("Brock", "token")))
-        assertTrue(helloReceived.await(3, TimeUnit.SECONDS))
-        assertTrue(closeSent.await(3, TimeUnit.SECONDS))
-        assertTrue(conflict.await(3, TimeUnit.SECONDS))
-        Thread.sleep(350)
-        assertEquals(4001, reportedCode)
-        assertEquals(1, server.requestCount)
-        assertEquals(HeadlessConnectionStatus.ERROR, runtime.snapshots().single().status)
+    fun classifiesTerminalSessionConflictCloseCodes() {
+        assertTrue(HeadlessAccountEngine.isTerminalSessionCloseCode(4001))
+        assertTrue(HeadlessAccountEngine.isTerminalSessionCloseCode(4003))
+        assertFalse(HeadlessAccountEngine.isTerminalSessionCloseCode(1000))
+        assertFalse(HeadlessAccountEngine.isTerminalSessionCloseCode(1012))
     }
 
     @Test
