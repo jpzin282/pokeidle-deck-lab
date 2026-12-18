@@ -97,3 +97,32 @@ jobs:
         with:
           name: pokeidle-deck-nexo-headless-release-unsigned
           path: headless-app/build/outputs/apk/release/headless-app-release-unsigned.apk
+
+  headless-login-ui:
+    name: Build headless login UI pull request
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/headless-login-ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Run headless unit tests
+        run: gradle :headless-app:testDebugUnitTest --no-daemon
+      - name: Assemble headless Debug APK
+        run: gradle :headless-app:assembleDebug --no-daemon
+      - name: Upload headless login UI Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokeidle-deck-headless-login-ui-debug
+          path: headless-app/build/outputs/apk/debug/headless-app-debug.apk
