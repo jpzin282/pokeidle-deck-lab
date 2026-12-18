@@ -259,7 +259,7 @@ class HeadlessAccountEngine(
         cancelLivenessTasks(connection)
         if (connection.manuallyStopped || closed) return
 
-        if (code == 4001 || code == 4003) {
+        if (isTerminalSessionCloseCode(code)) {
             connection.status = HeadlessConnectionStatus.ERROR
             connection.lastError = "Session rejected (close code $code)"
             publish(connection)
@@ -355,6 +355,8 @@ class HeadlessAccountEngine(
     }
 
     companion object {
+        internal fun isTerminalSessionCloseCode(code: Int): Boolean = code == 4001 || code == 4003
+
         private val GATEWAY_ONLY_TYPES = setOf(
             "chat", "chat.historico", "chat.del", "chat.fixadas", "chat.fixada",
             "chat.interrompido", "chat.aviso", "shiny.captura", "lendario.captura",
