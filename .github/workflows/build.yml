@@ -1,8 +1,8 @@
-name: PokeIdle Deck Lab CI
+name: PokeIdle Deck Lab Architecture Matrix
 
 on:
   push:
-    branches: [ main ]
+    branches: [ experiment/nexo-headless-android-port ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -11,16 +11,31 @@ permissions:
   contents: read
 
 concurrency:
-  group: deck-lab-ci-${{ github.ref }}
+  group: deck-lab-architecture-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  architecture:
+    name: Build ${{ matrix.label }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: experiment/androidx-webview-multiprofile
+            label: previous-webview-experiment
+          - ref: experiment/four-attached-geckoview
+            label: previous-four-session-experiment
+          - ref: experiment/servo-android-single-account
+            label: previous-servo-experiment
+          - ref: experiment/nexo-headless-android-port
+            label: nexo-native-headless
     steps:
-      - name: Checkout
+      - name: Checkout architecture branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -30,19 +45,84 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
+      - name: Download and verify Servo Android AAR
+        if: matrix.ref == 'experiment/servo-android-single-account'
+        run: |
+          mkdir -p app/libs
+          curl --fail --location --retry 3 \
+            https://github.com/servo/servo/releases/download/v0.2.0/servo-aarch64-android.aar \
+            --output app/libs/servo-aarch64-android.aar
+          echo "6b06ca06ba1fbce560211f1f95b363c278a7f691468df6a03e44e42204895f81  app/libs/servo-aarch64-android.aar" | sha256sum --check -
       - name: Validate restock extension JavaScript
         run: node --check app/src/main/assets/pokeidle_restock/restock.js
-      - name: Assemble Debug
-        run: gradle assembleDebug --no-daemon
-      - name: Assemble Release (unsigned)
-        run: gradle assembleRelease --no-daemon
-      - name: Upload Debug APK
+      - name: Run headless engine tests
+        if: matrix.ref == 'experiment/nexo-headless-android-port'
+        run: gradle :headless-app:testDebugUnitTest --no-daemon
+      - name: Run previous architecture tests
+        if: matrix.ref != 'experiment/nexo-headless-android-port'
+        run: gradle :app:testDebugUnitTest --no-daemon
+      - name: Assemble headless Debug
+        if: matrix.ref == 'experiment/nexo-headless-android-port'
+        run: gradle :headless-app:assembleDebug --no-daemon
+      - name: Assemble headless Release (unsigned)
+        if: matrix.ref == 'experiment/nexo-headless-android-port'
+        run: gradle :headless-app:assembleRelease --no-daemon
+      - name: Assemble previous architecture Debug
+        if: matrix.ref != 'experiment/nexo-headless-android-port'
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Assemble previous architecture Release (unsigned)
+        if: matrix.ref != 'experiment/nexo-headless-android-port'
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Upload previous architecture Debug APK
+        if: matrix.ref != 'experiment/nexo-headless-android-port'
         uses: actions/upload-artifact@v4
         with:
-          name: pokeidle-deck-lab-debug
+          name: pokeidle-deck-${{ matrix.label }}-debug
           path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload unsigned Lab Release APK
+      - name: Upload previous architecture unsigned Release APK
+        if: matrix.ref != 'experiment/nexo-headless-android-port'
         uses: actions/upload-artifact@v4
         with:
-          name: pokeidle-deck-lab-release-unsigned
+          name: pokeidle-deck-${{ matrix.label }}-release-unsigned
           path: app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Upload standalone headless Debug APK
+        if: matrix.ref == 'experiment/nexo-headless-android-port'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokeidle-deck-nexo-headless-debug
+          path: headless-app/build/outputs/apk/debug/headless-app-debug.apk
+      - name: Upload standalone headless unsigned Release APK
+        if: matrix.ref == 'experiment/nexo-headless-android-port'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokeidle-deck-nexo-headless-release-unsigned
+          path: headless-app/build/outputs/apk/release/headless-app-release-unsigned.apk
+
+  headless-login-ui:
+    name: Build headless login UI pull request
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/headless-login-ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Run headless unit tests
+        run: gradle :headless-app:testDebugUnitTest --no-daemon
+      - name: Assemble headless Debug APK
+        run: gradle :headless-app:assembleDebug --no-daemon
+      - name: Upload headless login UI Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokeidle-deck-headless-login-ui-debug
+          path: headless-app/build/outputs/apk/debug/headless-app-debug.apk
