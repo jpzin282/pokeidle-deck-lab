@@ -7,6 +7,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -35,10 +36,15 @@ class HeadlessAccountEngineTest {
         ).also { engine = it }
     }
 
+    @Before
+    fun setUp() {
+        server.start()
+    }
+
     @After
     fun tearDown() {
         engine?.close()
-        server.shutdown()
+        runCatching { server.shutdown() }
     }
 
     @Test
@@ -104,12 +110,15 @@ class HeadlessAccountEngineTest {
 
     @Test
     fun stopsOnSessionConflictInsteadOfReconnectLoop() {
+        val helloReceived = CountDownLatch(1)
+        val closeSent = CountDownLatch(1)
         val conflict = CountDownLatch(1)
         var reportedCode = 0
         server.enqueue(MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {
                 if (JSONObject(text).optString("t") == "hello") {
-                    webSocket.close(4001, "session already active")
+                    helloReceived.countDown()
+                    if (webSocket.close(4001, "session already active")) closeSent.countDown()
                 }
             }
         }))
@@ -123,6 +132,8 @@ class HeadlessAccountEngineTest {
         })
 
         assertTrue(runtime.connect(3, HeadlessCredentials("Brock", "token")))
+        assertTrue(helloReceived.await(3, TimeUnit.SECONDS))
+        assertTrue(closeSent.await(3, TimeUnit.SECONDS))
         assertTrue(conflict.await(3, TimeUnit.SECONDS))
         Thread.sleep(350)
         assertEquals(4001, reportedCode)
