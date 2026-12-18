@@ -22,12 +22,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pokeidle.deck.headless.HeadlessConnectionStatus
 import com.pokeidle.deck.headless.HeadlessCredentials
 import com.pokeidle.deck.headless.HeadlessRuntime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun HeadlessDashboardScreen(runtime: HeadlessRuntime) {
@@ -36,13 +40,17 @@ fun HeadlessDashboardScreen(runtime: HeadlessRuntime) {
     val tokens = remember { mutableStateMapOf<Long, String>() }
     val devices = remember { mutableStateMapOf<Long, String>() }
     val messages = remember { mutableStateMapOf<Long, String>() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(runtime) {
-        (1L..4L).forEach { accountId ->
-            runtime.credentialStore.load(accountId)?.let { credentials ->
-                nicks[accountId] = credentials.nick
-                tokens[accountId] = credentials.token
-                devices[accountId] = credentials.dispositivo.orEmpty()
+        val saved = withContext(Dispatchers.IO) {
+            (1L..4L).associateWith { runtime.credentialStore.load(it) }
+        }
+        saved.forEach { (accountId, credentials) ->
+            credentials?.let {
+                nicks[accountId] = it.nick
+                tokens[accountId] = it.token
+                devices[accountId] = it.dispositivo.orEmpty()
             }
         }
     }
@@ -105,11 +113,17 @@ fun HeadlessDashboardScreen(runtime: HeadlessRuntime) {
                                 val nick = nicks[accountId].orEmpty().trim()
                                 val token = tokens[accountId].orEmpty().trim()
                                 if (nick.isNotEmpty() && token.isNotEmpty()) {
-                                    runtime.saveCredentials(
-                                        accountId,
-                                        HeadlessCredentials(nick, token, devices[accountId]?.trim()?.takeIf { it.isNotBlank() })
+                                    val credentials = HeadlessCredentials(
+                                        nick, token, devices[accountId]?.trim()?.takeIf { it.isNotBlank() }
                                     )
-                                    messages[accountId] = "Credenciais salvas com criptografia."
+                                    scope.launch {
+                                        messages[accountId] = runCatching {
+                                            withContext(Dispatchers.IO) {
+                                                runtime.saveCredentials(accountId, credentials)
+                                            }
+                                            "Credenciais salvas com criptografia."
+                                        }.getOrElse { "Falha ao salvar credenciais: ${it.javaClass.simpleName}" }
+                                    }
                                 } else {
                                     messages[accountId] = "Informe nick e token."
                                 }
