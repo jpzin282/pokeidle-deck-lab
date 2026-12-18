@@ -32,6 +32,8 @@ jobs:
           gradle-version: '9.3.1'
       - name: Validate restock extension JavaScript
         run: node --check app/src/main/assets/pokeidle_restock/restock.js
+      - name: Run headless engine unit tests
+        run: gradle testDebugUnitTest --no-daemon
       - name: Assemble Debug
         run: gradle assembleDebug --no-daemon
       - name: Assemble Release (unsigned)
