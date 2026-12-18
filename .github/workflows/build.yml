@@ -45,6 +45,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
+      - name: Download and verify Servo Android AAR
+        if: matrix.ref == 'experiment/servo-android-single-account'
+        run: |
+          mkdir -p app/libs
+          curl --fail --location --retry 3 \
+            https://github.com/servo/servo/releases/download/v0.2.0/servo-aarch64-android.aar \
+            --output app/libs/servo-aarch64-android.aar
+          echo "6b06ca06ba1fbce560211f1f95b363c278a7f691468df6a03e44e42204895f81  app/libs/servo-aarch64-android.aar" | sha256sum --check -
       - name: Validate restock extension JavaScript
         run: node --check app/src/main/assets/pokeidle_restock/restock.js
       - name: Run headless engine tests
