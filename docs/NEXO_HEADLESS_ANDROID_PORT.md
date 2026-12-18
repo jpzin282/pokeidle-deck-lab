@@ -4,11 +4,13 @@ Branch: `experiment/nexo-headless-android-port`
 
 ## Implemented in this experiment
 
+- A separate Gradle application module, `:headless-app`, builds an independent headless APK. Its dependency graph contains no embedded browser engine; the original `:app` module and earlier experiments remain intact beside it.
+- A four-account control screen accepts nick/token/device locally. Credentials are encrypted with Android Keystore-backed `EncryptedSharedPreferences`; the UI masks the token and never sends it to ChatGPT or logs it.
 - A native Kotlin `HeadlessAccountEngine` using one shared OkHttp client and one shared scheduler for up to four independent account WebSockets.
 - Nexo-compatible PokeIdle handshake: `hello` with `nick`, `token`, `delta: 1`, optional `dispositivo`; correct HTTPS Origin and User-Agent headers.
 - Application-level ping, inbound-frame watchdog, reconnect backoff/jitter, token renewal callback, account isolation and terminal handling for session conflict close code 4001.
 - No credentials or tokens are written to logs or persisted by the engine. The host app must provide a secure credential store and persist renewed credentials.
-- Automated MockWebServer tests cover handshake, welcome, ping, renewed token callback, four-account limit, duplicate protection and 4001 conflict handling.
+- Automated MockWebServer tests cover handshake, welcome, ping, renewed token callback, four-account limit, duplicate protection and 4001 conflict handling. CI builds this module alongside the earlier architecture branches.
 
 The engine emits received JSON frames to a listener. It does **not** yet implement the full game-state merger, automation tick/economy logic, or every action in Nexo's 2,733-line protocol engine. Those features must be ported selectively after payload semantics and server rules are verified.
 
@@ -33,7 +35,7 @@ Nexo's documented Android deployment uses Termux + Node.js 22 + PWA. This branch
 4. Recovery and long-run tests on the Redmi 10, including four accounts for at least 1 hour.
 5. Feature parity checks for restock, Snipe, PvP, notifications and other automations.
 
-Until these are implemented, this is a protocol transport proof-of-concept, not a replacement APK or a claim of full Nexo parity.
+The `:headless-app` module is already a separate installable test APK with its own control screen, but it is currently a protocol transport proof-of-concept, not a full farm replacement or a claim of Nexo feature parity.
 
 ## Architecture test matrix
 
