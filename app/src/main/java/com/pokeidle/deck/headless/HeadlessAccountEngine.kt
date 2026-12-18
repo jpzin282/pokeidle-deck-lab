@@ -281,7 +281,7 @@ class HeadlessAccountEngine(
         connection.reconnectAttempt += 1
         val delay = reconnectDelay(connection.reconnectAttempt, closeCode)
         connection.status = HeadlessConnectionStatus.RECONNECT_WAIT
-        connection.lastError = reason.take(160).ifBlank { null }
+        connection.lastError = reason.take(160).takeIf { it.isNotBlank() }
         publish(connection)
         connection.reconnectTask = scheduler.schedule({
             synchronized(this) {
@@ -298,7 +298,7 @@ class HeadlessAccountEngine(
             return if (closeCode == 1012) (1_000 + random * 14_000).toLong()
             else (800 + random * 1_700).toLong()
         }
-        val cap = min(30_000.0, 2_000.0 * 2.0.pow((attempt - 2).toDouble()))
+        val cap = min(30_000.0, 2_000.0 * Math.pow(2.0, (attempt - 2).toDouble()))
         return (cap / 2 + random * cap / 2).toLong()
     }
 
@@ -364,4 +364,3 @@ class HeadlessAccountEngine(
     }
 }
 
-private fun Double.pow(exponent: Double): Double = Math.pow(this, exponent)
