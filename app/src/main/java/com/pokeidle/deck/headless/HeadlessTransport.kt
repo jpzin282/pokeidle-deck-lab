@@ -36,7 +36,7 @@ class HeadlessTransport(
      * Opens one socket for one account. A duplicate open is rejected rather than
      * silently replacing a live connection.
      */
-    fun connect(accountId: Long, request: Request, listener: Listener): Boolean {
+    @Synchronized\n    fun connect(accountId: Long, request: Request, listener: Listener): Boolean {
         check(!closed.get()) { "HeadlessTransport is closed" }
         require(accountId > 0L) { "accountId must be positive" }
         require(request.url.isHttps || request.url.isHttp) { "Unsupported WebSocket URL" }
@@ -45,7 +45,7 @@ class HeadlessTransport(
         }
         if (sockets.containsKey(accountId)) return false
 
-        val socket = client.newWebSocket(request, object : WebSocketListener() {
+        if (sockets.containsKey(accountId)) return false\n\n        val socket = client.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: okhttp3.Response) {
                 listener.onConnected(accountId)
             }
