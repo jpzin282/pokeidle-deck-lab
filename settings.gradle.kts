@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "PokeIdleDeckLab"
-include(":app")
+include(":app", ":headless-app")
