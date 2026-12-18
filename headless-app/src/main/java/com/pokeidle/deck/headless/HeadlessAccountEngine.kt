@@ -187,6 +187,12 @@ class HeadlessAccountEngine(
                 handleFrame(connection, text)
             }
 
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                // Handle the peer's close frame immediately; some servers do not complete
+                // the close handshake promptly, but terminal codes must still stop retries.
+                handleSocketEnd(connection, webSocket, code, reason)
+            }
+
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                 handleSocketEnd(connection, webSocket, code, reason)
             }
