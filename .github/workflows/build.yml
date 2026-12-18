@@ -61,3 +61,15 @@ jobs:
         with:
           name: pokeidle-deck-${{ matrix.label }}-release-unsigned
           path: app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Upload standalone headless Debug APK
+        if: matrix.ref == 'experiment/nexo-headless-android-port'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokeidle-deck-nexo-headless-debug
+          path: headless-app/build/outputs/apk/debug/headless-app-debug.apk
+      - name: Upload standalone headless unsigned Release APK
+        if: matrix.ref == 'experiment/nexo-headless-android-port'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokeidle-deck-nexo-headless-release-unsigned
+          path: headless-app/build/outputs/apk/release/headless-app-release-unsigned.apk
