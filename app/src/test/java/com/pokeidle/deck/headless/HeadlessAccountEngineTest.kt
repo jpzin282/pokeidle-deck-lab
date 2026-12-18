@@ -107,8 +107,10 @@ class HeadlessAccountEngineTest {
         val conflict = CountDownLatch(1)
         var reportedCode = 0
         server.enqueue(MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
-            override fun onOpen(webSocket: WebSocket, request: okhttp3.Request) {
-                webSocket.close(4001, "session already active")
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                if (JSONObject(text).optString("t") == "hello") {
+                    webSocket.close(4001, "session already active")
+                }
             }
         }))
 
