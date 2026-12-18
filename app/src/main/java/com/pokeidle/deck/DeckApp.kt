@@ -8,7 +8,6 @@ import com.pokeidle.deck.automation.RemoteScriptRepository
 import com.pokeidle.deck.config.ConfigApplier
 import com.pokeidle.deck.data.DeckDatabase
 import com.pokeidle.deck.diagnostics.PerformanceDiagnostics
-import com.pokeidle.deck.headless.HeadlessRuntime
 import com.pokeidle.deck.session.SessionManager
 import com.pokeidle.deck.session.RestockExtensionStatus
 import org.mozilla.geckoview.GeckoRuntime
@@ -39,9 +38,6 @@ class DeckApp : Application() {
 
 class AppContainer(private val ctx: Context) {
     val db: DeckDatabase by lazy { DeckDatabase.get(ctx) }
-
-    // Separate opt-in headless runtime; no network connection starts during app launch.
-    val headlessRuntime: HeadlessRuntime by lazy { HeadlessRuntime(ctx) }
 
     // Keep GeckoView's default process configuration, matching the previously working
     // 0.4.0 setup. App Zygote/Fission overrides stay disabled until their process
