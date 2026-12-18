@@ -84,19 +84,21 @@ class HeadlessAccountEngine(
         fun onTerminalSessionConflict(accountId: Long, closeCode: Int) {}
     }
 
-    private data class AccountConnection(
+    private class AccountConnection(
         val accountId: Long,
-        var credentials: HeadlessCredentials,
-        @Volatile var socket: WebSocket? = null,
-        @Volatile var status: HeadlessConnectionStatus = HeadlessConnectionStatus.STOPPED,
-        @Volatile var reconnectAttempt: Int = 0,
-        @Volatile var lastMessageAt: Long? = null,
-        @Volatile var lastError: String? = null,
-        @Volatile var manuallyStopped: Boolean = false,
-        @Volatile var pingTask: ScheduledFuture<*>? = null,
-        @Volatile var watchdogTask: ScheduledFuture<*>? = null,
+        credentials: HeadlessCredentials
+    ) {
+        @Volatile var credentials: HeadlessCredentials = credentials
+        @Volatile var socket: WebSocket? = null
+        @Volatile var status: HeadlessConnectionStatus = HeadlessConnectionStatus.STOPPED
+        @Volatile var reconnectAttempt: Int = 0
+        @Volatile var lastMessageAt: Long? = null
+        @Volatile var lastError: String? = null
+        @Volatile var manuallyStopped: Boolean = false
+        @Volatile var pingTask: ScheduledFuture<*>? = null
+        @Volatile var watchdogTask: ScheduledFuture<*>? = null
         @Volatile var reconnectTask: ScheduledFuture<*>? = null
-    )
+    }
 
     private val accounts = ConcurrentHashMap<Long, AccountConnection>()
     private val scheduler = Executors.newSingleThreadScheduledExecutor { runnable ->
