@@ -56,7 +56,8 @@ class HeadlessAccountEngine(
     data class Config(
         val webSocketUrl: String = "wss://pokeidle.io",
         val origin: String = "https://pokeidle.io",
-        val userAgent: String = "PokeIdleDeck-Android",\n        val allowInsecureForTests: Boolean = false,
+        val userAgent: String = "PokeIdleDeck-Android",
+        val allowInsecureForTests: Boolean = false,
         val pingIntervalMillis: Long = 25_000,
         val watchdogIntervalMillis: Long = 10_000,
         val watchdogTimeoutMillis: Long = 35_000,
