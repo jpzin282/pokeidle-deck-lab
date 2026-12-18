@@ -42,7 +42,7 @@ fun PokeIdleLoginDialog(
     var message by remember { mutableStateOf("Faça login no PokeIdle nesta janela e depois toque em Verificar login.") }
     var canInspect by remember { mutableStateOf(false) }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(browser) {
         onDispose {
             browser?.let {
                 it.stopLoading()
