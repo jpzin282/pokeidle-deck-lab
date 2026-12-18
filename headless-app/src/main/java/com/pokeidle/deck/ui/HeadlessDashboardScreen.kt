@@ -133,14 +133,21 @@ fun HeadlessDashboardScreen(runtime: HeadlessRuntime) {
                             onClick = {
                                 val nick = nicks[accountId].orEmpty().trim()
                                 val token = tokens[accountId].orEmpty().trim()
-                                if (nick.isNotEmpty() && token.isNotEmpty()) {
-                                    runtime.saveCredentials(
-                                        accountId,
-                                        HeadlessCredentials(nick, token, devices[accountId]?.trim()?.ifBlank { null })
-                                    )
+                                scope.launch {
+                                    val started = withContext(Dispatchers.IO) {
+                                        if (nick.isNotEmpty() && token.isNotEmpty()) {
+                                            runtime.saveCredentials(
+                                                accountId,
+                                                HeadlessCredentials(
+                                                    nick, token,
+                                                    devices[accountId]?.trim()?.takeIf { it.isNotBlank() }
+                                                )
+                                            )
+                                        }
+                                        runtime.start(accountId)
+                                    }
+                                    messages[accountId] = if (started) "Conexão iniciada." else "Não foi possível iniciar. Verifique as credenciais ou se já está conectado."
                                 }
-                                val started = runtime.start(accountId)
-                                messages[accountId] = if (started) "Conexão iniciada." else "Não foi possível iniciar. Verifique as credenciais ou se já está conectado."
                             }
                         ) { Text("Iniciar") }
                         OutlinedButton(onClick = {
