@@ -107,7 +107,7 @@ class HeadlessTransport(
             OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(0, TimeUnit.MILLISECONDS)
-                .writeTimeout(15, TimeUnit.MILLISECONDS)
+                .writeTimeout(15, TimeUnit.SECONDS)
                 .pingInterval(25, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(false)
                 .build()
