@@ -65,8 +65,12 @@ class HeadlessAccountEngine(
         val nowMillis: () -> Long = { System.currentTimeMillis() }
     ) {
         init {
-            require(webSocketUrl.startsWith("wss://")) { "PokeIdle WebSocket must use wss://" }
-            require(origin.startsWith("https://")) { "PokeIdle origin must use https://" }
+            require(webSocketUrl.startsWith("wss://") || (allowInsecureForTests && webSocketUrl.startsWith("ws://"))) {
+                "PokeIdle WebSocket must use wss://"
+            }
+            require(origin.startsWith("https://") || (allowInsecureForTests && origin.startsWith("http://"))) {
+                "PokeIdle origin must use https://"
+            }
             require(pingIntervalMillis > 0 && watchdogIntervalMillis > 0 && watchdogTimeoutMillis > 0)
             require(maxAccounts in 1..4)
         }
