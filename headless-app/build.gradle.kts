@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pokeidle.deck.headless"
+    namespace = "com.pokeidle.deck"
     compileSdk = 37
 
     defaultConfig {
