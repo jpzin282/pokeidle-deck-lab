@@ -87,15 +87,15 @@ class HeadlessAccountEngine(
     private data class AccountConnection(
         val accountId: Long,
         var credentials: HeadlessCredentials,
-        var socket: WebSocket? = null,
-        var status: HeadlessConnectionStatus = HeadlessConnectionStatus.STOPPED,
-        var reconnectAttempt: Int = 0,
-        var lastMessageAt: Long? = null,
-        var lastError: String? = null,
-        var manuallyStopped: Boolean = false,
-        var pingTask: ScheduledFuture<*>? = null,
-        var watchdogTask: ScheduledFuture<*>? = null,
-        var reconnectTask: ScheduledFuture<*>? = null
+        @Volatile var socket: WebSocket? = null,
+        @Volatile var status: HeadlessConnectionStatus = HeadlessConnectionStatus.STOPPED,
+        @Volatile var reconnectAttempt: Int = 0,
+        @Volatile var lastMessageAt: Long? = null,
+        @Volatile var lastError: String? = null,
+        @Volatile var manuallyStopped: Boolean = false,
+        @Volatile var pingTask: ScheduledFuture<*>? = null,
+        @Volatile var watchdogTask: ScheduledFuture<*>? = null,
+        @Volatile var reconnectTask: ScheduledFuture<*>? = null
     )
 
     private val accounts = ConcurrentHashMap<Long, AccountConnection>()
