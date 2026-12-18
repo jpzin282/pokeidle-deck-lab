@@ -107,7 +107,7 @@ fun HeadlessDashboardScreen(runtime: HeadlessRuntime) {
                                 if (nick.isNotEmpty() && token.isNotEmpty()) {
                                     runtime.saveCredentials(
                                         accountId,
-                                        HeadlessCredentials(nick, token, devices[accountId]?.trim()?.ifBlank { null })
+                                        HeadlessCredentials(nick, token, devices[accountId]?.trim()?.takeIf { it.isNotBlank() })
                                     )
                                     messages[accountId] = "Credenciais salvas com criptografia."
                                 } else {
