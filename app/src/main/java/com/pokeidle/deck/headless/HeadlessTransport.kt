@@ -36,16 +36,17 @@ class HeadlessTransport(
      * Opens one socket for one account. A duplicate open is rejected rather than
      * silently replacing a live connection.
      */
-    @Synchronized\n    fun connect(accountId: Long, request: Request, listener: Listener): Boolean {
+    @Synchronized
+    fun connect(accountId: Long, request: Request, listener: Listener): Boolean {
         check(!closed.get()) { "HeadlessTransport is closed" }
         require(accountId > 0L) { "accountId must be positive" }
-        require(request.url.isHttps || request.url.isHttp) { "Unsupported WebSocket URL" }
-        require(request.url.scheme == "ws" || request.url.scheme == "wss") {
-            "Request URL must use ws:// or wss://"
+        // OkHttp normalizes ws:// to http:// and wss:// to https:// in HttpUrl.
+        require(request.url.scheme == "https" || request.url.scheme == "http") {
+            "Unsupported WebSocket URL"
         }
         if (sockets.containsKey(accountId)) return false
 
-        if (sockets.containsKey(accountId)) return false\n\n        val socket = client.newWebSocket(request, object : WebSocketListener() {
+        val socket = client.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: okhttp3.Response) {
                 listener.onConnected(accountId)
             }
@@ -72,12 +73,7 @@ class HeadlessTransport(
                 listener.onFailure(accountId, t)
             }
         })
-
-        val previous = sockets.putIfAbsent(accountId, socket)
-        if (previous != null) {
-            socket.cancel()
-            return false
-        }
+        sockets[accountId] = socket
         return true
     }
 
@@ -111,7 +107,7 @@ class HeadlessTransport(
             OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(0, TimeUnit.MILLISECONDS)
-                .writeTimeout(15, TimeUnit.SECONDS)
+                .writeTimeout(15, TimeUnit.MILLISECONDS)
                 .pingInterval(25, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(false)
                 .build()
