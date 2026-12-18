@@ -1,6 +1,8 @@
 name: PokeIdle Deck Lab Architecture Matrix
 
 on:
+  push:
+    branches: [ experiment/nexo-headless-android-port ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
